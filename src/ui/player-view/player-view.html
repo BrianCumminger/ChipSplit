@@ -1,0 +1,320 @@
+<div class="daw-player">
+  <!-- Unified Header / File / Transport / Speed Toolbar Pane -->
+  <div class="ui-surface daw-toolbar-pane">
+    <!-- Row 1: File, Subsong, Render Length & Volume -->
+    <div class="daw-toolbar-row daw-menubar-row">
+      <div class="daw-group">
+        <button type="button" class="btn btn-sm btn-primary" data-action="open-file">
+          Open File&hellip;
+        </button>
+        <input type="file" hidden data-file-input />
+        <button type="button" class="btn btn-sm btn-help" data-action="open-help"
+          title="About &amp; Keyboard Shortcuts" aria-label="About and Keyboard Shortcuts">
+          ?
+        </button>
+
+        <div class="daw-group toolbar-divider" data-subsong-controls hidden>
+          <button type="button" class="btn btn-xs" data-action="prev-subsong" title="Previous subsong">
+            &lsaquo;
+          </button>
+          <button type="button" class="btn btn-sm" data-action="open-subsongs" data-subsongs-btn>
+            Subsongs&hellip;
+          </button>
+          <button type="button" class="btn btn-xs" data-action="next-subsong" title="Next subsong">
+            &rsaquo;
+          </button>
+        </div>
+
+        <span class="ui-surface ui-surface-inset song-title-pill" data-song-title hidden></span>
+      </div>
+
+      <div class="daw-group toolbar-divider">
+        <label class="inline-field" title="Render length (mm:ss or seconds) when file has no duration metadata, or to override">
+          <span data-length-label>Default Len</span>
+          <input
+            type="text"
+            value="3:00"
+            class="ui-field field-duration"
+            aria-label="Render length"
+            data-length-input
+          />
+        </label>
+        <button type="button" class="btn btn-xs" data-action="apply-length" title="Re-analyze track with this render length">
+          Apply
+        </button>
+        <button type="button" class="btn btn-xs btn-ghost" data-action="reset-length" data-reset-length-btn hidden
+          title="Return to automatic duration detection">
+          Auto
+        </button>
+      </div>
+
+      <div class="daw-group daw-group-right">
+        <label class="inline-check" title="Apply automatic Pass-1 peak normalization pre-gain to quiet songs">
+          <input type="checkbox" checked data-normalize-toggle />
+          <span data-normalize-label>Normalize</span>
+        </label>
+        <label class="inline-field toolbar-divider" title="Master output volume">
+          <span>Volume</span>
+          <input type="range" min="0" max="100" step="1" value="75" class="volume-slider" data-volume-slider />
+          <span class="volume-readout" data-volume-readout>75%</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Row 2: Transport + Speed + Track View Controls -->
+    <div class="daw-toolbar-row">
+      <div class="daw-group">
+        <button type="button" class="btn btn-icon" data-action="seek-start" title="Beginning (Home)"
+          aria-label="Seek to beginning" disabled></button>
+        <button type="button" class="btn btn-icon btn-transport-icon btn-primary" data-action="toggle-play"
+          title="Play / Pause (Space)" aria-label="Play / Pause" disabled></button>
+
+        <span class="ui-surface ui-surface-inset mono-pill" data-playhead-readout>0:00.0 / 0:00.0</span>
+      </div>
+
+      <div class="daw-group toolbar-divider">
+        <span class="toolbar-label">Speed</span>
+        <button type="button" class="btn btn-xs" data-speed-preset="0.5">0.5&times;</button>
+        <button type="button" class="btn btn-xs" data-speed-preset="0.75">0.75&times;</button>
+        <button type="button" class="btn btn-xs is-active" data-speed-preset="1">1&times;</button>
+        <input type="range" min="0.1" max="1.25" step="0.05" value="1.0" class="speed-slider"
+          aria-label="Playback speed" data-speed-slider />
+        <span class="speed-readout" data-speed-readout>1.00&times;</span>
+      </div>
+
+      <div class="daw-group daw-check-group toolbar-divider">
+        <label class="inline-check" title="Auto-scroll timeline to follow the playhead">
+          <input type="checkbox" checked data-follow-playhead />
+          <span>Follow</span>
+        </label>
+        <label class="inline-check"
+          title="When pausing playback (Space), return the playhead to where playback started">
+          <input type="checkbox" data-return-on-pause />
+          <span>Return on Pause</span>
+        </label>
+      </div>
+
+      <div class="daw-group daw-group-right">
+        <button type="button" class="btn btn-xs" data-action="expand-all" disabled title="Expand all tracks">
+          Expand All
+        </button>
+        <button type="button" class="btn btn-xs" data-action="collapse-all" disabled title="Collapse all tracks to thin M/S view">
+          Collapse All
+        </button>
+        <button type="button" class="btn btn-xs" data-action="toggle-silent" data-silent-toggle-btn hidden>
+          Show Silent
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Synchronized Multi-Track Workspace -->
+  <div class="ui-surface ui-surface-alt daw-workspace" data-workspace>
+    <!-- Empty State before a file is loaded -->
+    <div class="empty-state" data-empty-state>
+      <div class="ui-surface empty-card">
+        <h2>Open a Chiptune File to Split Channels</h2>
+        <p>
+          Choose a file below or drag &amp; drop one anywhere onto this browser window.
+          Silent channels are automatically hidden and waveforms are generated per voice.
+        </p>
+        <button type="button" class="btn btn-primary" data-action="open-file-empty">
+          Open Chiptune File&hellip;
+        </button>
+        <div class="format-grid" data-empty-formats></div>
+      </div>
+    </div>
+
+    <!-- Active Multi-Track View -->
+    <div class="ruler-row" data-ruler-row hidden>
+      <div class="ruler-corner">
+        <span data-channel-summary>Channels</span>
+        <button type="button" class="btn btn-xs btn-ghost" data-action="clear-ms" hidden
+          title="Clear all mute and solo states">
+          Reset M/S
+        </button>
+      </div>
+      <div class="ruler-canvas-wrap" data-ruler-wrap>
+        <canvas class="ruler-canvas" data-ruler-canvas></canvas>
+      </div>
+    </div>
+
+    <div class="tracks-scroll" data-tracks-scroll hidden>
+      <div class="tracks-list" data-tracks-list></div>
+    </div>
+
+    <!-- Bottom V-Zoom (far left) + Horizontal Scrollbar + H-Zoom (far right) -->
+    <div class="hscroll-bar" data-bottom-bar hidden>
+      <div class="hscroll-vzoom">
+        <label class="inline-field" title="Vertical height of all expanded tracks (or Alt + Mouse Wheel)">
+          <span>V-Zoom</span>
+          <button type="button" class="btn btn-xs" data-vzoom-step="-1">&minus;</button>
+          <input type="range" min="44" max="220" step="4" value="92" class="vzoom-slider" data-vzoom-slider />
+          <button type="button" class="btn btn-xs" data-vzoom-step="1">+</button>
+        </label>
+        <button type="button" class="btn btn-xs" data-action="fit-vzoom" title="Fit all visible tracks vertically">
+          Fit
+        </button>
+      </div>
+      <div class="hscroll-track" data-hscroll-container>
+        <div class="hscroll-content" data-hscroll-content></div>
+      </div>
+      <div class="hscroll-zoom">
+        <label class="inline-field" title="Horizontal time zoom (or Ctrl + Mouse Wheel)">
+          <span>Zoom</span>
+          <button type="button" class="btn btn-xs" data-hzoom-step="-1">&minus;</button>
+          <input type="range" min="2" max="220" step="1" value="18" class="zoom-slider" data-hzoom-slider />
+          <button type="button" class="btn btn-xs" data-hzoom-step="1">+</button>
+        </label>
+        <button type="button" class="btn btn-xs" data-action="fit-hzoom" title="Fit entire song horizontally">
+          Fit
+        </button>
+      </div>
+    </div>
+
+    <!-- Analysis Progress Overlay -->
+    <div class="analysis-overlay" data-analysis-overlay hidden>
+      <div class="ui-surface analysis-card">
+        <h3 data-analysis-title>Analyzing Track&hellip;</h3>
+        <div class="progress-track">
+          <div class="progress-fill" data-analysis-fill></div>
+        </div>
+        <div class="analysis-meta">
+          <span data-analysis-label>Preparing&hellip;</span>
+          <button type="button" class="btn btn-xs btn-danger" data-action="cancel-analysis">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Status Bar -->
+  <div class="ui-surface ui-surface-alt daw-statusbar">
+    <span data-status-text>Ready &mdash; drop a chiptune file anywhere or click Open File.</span>
+    <span data-cursor-readout></span>
+  </div>
+
+  <!-- Subsong Picker Modal with Live Preview -->
+  <dialog class="ui-surface daw-dialog" data-subsong-dialog>
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h3 data-subsong-title>Select Subsong</h3>
+        <span class="dialog-subtitle" data-subsong-subtitle></span>
+      </div>
+
+      <div class="subsong-filter-row">
+        <input type="search" class="ui-field field-search" placeholder="Filter subsongs by number or name&hellip;"
+          aria-label="Filter subsongs" data-subsong-search />
+        <label class="inline-check subsong-silent-toggle" data-subsong-silent-wrap hidden
+          title="Include tracks that had no audio during initial scan">
+          <input type="checkbox" data-subsong-show-silent />
+          <span data-subsong-silent-label>Show silent</span>
+        </label>
+      </div>
+
+      <div class="ui-surface ui-surface-inset subsong-list" data-subsong-list></div>
+
+      <div class="ui-surface ui-surface-inset subsong-preview-bar">
+        <span class="subsong-preview-status" data-subsong-preview-status>
+          Select a track and press Space or Preview to listen.
+        </span>
+        <button type="button" class="btn btn-sm" data-subsong-preview>
+          &#9654; Preview Selected
+        </button>
+      </div>
+
+      <div class="dialog-actions">
+        <span class="dialog-spacer"></span>
+        <button type="button" class="btn btn-sm" data-subsong-cancel>Cancel</button>
+        <button type="button" class="btn btn-sm btn-primary" data-subsong-open>Open Track</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- About & Keyboard Shortcuts Modal -->
+  <dialog class="ui-surface daw-dialog daw-dialog-help" data-help-dialog>
+    <div class="dialog-form">
+      <h3 class="help-dialog-title">
+        ChipSplit <span class="help-dialog-version" data-help-version></span>
+      </h3>
+      <div class="dialog-body">
+        <div class="ui-surface ui-surface-inset help-about" data-help-about></div>
+
+        <div class="shortcut-grid">
+          <div class="shortcut-group">
+            <h4>Playback &amp; Navigation</h4>
+            <dl class="shortcut-list">
+              <div>
+                <dt><kbd>Space</kbd></dt>
+                <dd>Play / Pause</dd>
+              </div>
+              <div>
+                <dt><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></dt>
+                <dd>Step playhead by 1 px (or 1 frame)</dd>
+              </div>
+              <div>
+                <dt><kbd>Ctrl</kbd>+<kbd>&larr;</kbd> / <kbd>&rarr;</kbd></dt>
+                <dd>Step backward / forward 5s</dd>
+              </div>
+              <div>
+                <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>&larr;</kbd> / <kbd>&rarr;</kbd></dt>
+                <dd>Step backward / forward 1s</dd>
+              </div>
+              <div>
+                <dt><kbd>Home</kbd> / <kbd>End</kbd></dt>
+                <dd>Seek to beginning / end of song</dd>
+              </div>
+              <div>
+                <dt>Click / Drag</dt>
+                <dd>Scrub ruler or track waveform</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="shortcut-group">
+            <h4>View, Tracks &amp; Files</h4>
+            <dl class="shortcut-list">
+              <div>
+                <dt><kbd>Ctrl</kbd>+Wheel</dt>
+                <dd>Horizontal zoom around cursor</dd>
+              </div>
+              <div>
+                <dt><kbd>Alt</kbd>+Wheel</dt>
+                <dd>Vertical track height zoom</dd>
+              </div>
+              <div>
+                <dt><kbd>Shift</kbd>+Wheel</dt>
+                <dd>Scroll timeline horizontally</dd>
+              </div>
+              <div>
+                <dt><kbd>M</kbd> / <kbd>S</kbd> / <kbd>&#9662;</kbd></dt>
+                <dd>Mute, Solo, or collapse track</dd>
+              </div>
+              <div>
+                <dt>Drag &amp; Drop</dt>
+                <dd>Open chiptune file on window</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <span class="dialog-spacer"></span>
+        <button type="button" class="btn btn-sm" data-action="open-licenses">Licences</button>
+        <button type="button" class="btn btn-sm btn-primary" data-help-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Licences Sub-Dialog -->
+  <dialog class="ui-surface daw-dialog daw-dialog-licenses" data-licenses-dialog>
+    <div class="dialog-form">
+      <h3>Licences</h3>
+      <div class="dialog-body" data-licenses-body></div>
+      <div class="dialog-actions">
+        <span class="dialog-spacer"></span>
+        <button type="button" class="btn btn-sm btn-primary" data-licenses-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+</div>
